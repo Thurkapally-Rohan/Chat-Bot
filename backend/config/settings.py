@@ -1,3 +1,4 @@
+import dj_database_url
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -47,9 +48,22 @@ TEMPLATES = [
     },
 ]
 
-ASGI_APPLICATION='config.asgi.application'
 
-if os.getenv('DATABASE_ENGINE', 'sqlite').lower() == 'mysql':
+
+
+ASGI_APPLICATION = 'config.asgi.application'
+
+# Database configuration
+if os.getenv('DATABASE_URL'):
+    DATABASES = {
+        'default': dj_database_url.config(
+            conn_max_age=600,
+            conn_health_checks=True,
+            ssl_require=not DEBUG,
+        )
+    }
+
+elif os.getenv('DATABASE_ENGINE', 'sqlite').lower() == 'mysql':
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.mysql',
@@ -61,6 +75,7 @@ if os.getenv('DATABASE_ENGINE', 'sqlite').lower() == 'mysql':
             'OPTIONS': {'charset': 'utf8mb4'}
         }
     }
+
 else:
     DATABASES = {
         'default': {
@@ -68,7 +83,6 @@ else:
             'NAME': BASE_DIR / 'db.sqlite3'
         }
     }
-
 
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',
